@@ -3,23 +3,34 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 class UnitUsahaCodeGenerator
 {
     public function generate(): string
     {
         return DB::transaction(function () {
-            $lastCode = DB::table('unit_usaha_code_sequences')
+            // Ambil kode terakhir dari tabel unit usaha.
+            $lastUnitCode = DB::table('unit_usaha')
                 ->orderByDesc('id')
                 ->lockForUpdate()
                 ->value('kode_unik');
 
-            $lastNumber = $lastCode
-                ? (int) substr($lastCode, 5)
+            // Ambil kode terakhir dari tabel sequence.
+            $lastSequenceCode = DB::table('unit_usaha_code_sequences')
+                ->orderByDesc('id')
+                ->lockForUpdate()
+                ->value('kode_unik');
+
+            // Gunakan nomor terbesar dari kedua tabel.
+            $unitNumber = $lastUnitCode
+                ? (int) substr($lastUnitCode, 5)
                 : 0;
 
-            $nextNumber = $lastNumber + 1;
+            $sequenceNumber = $lastSequenceCode
+                ? (int) substr($lastSequenceCode, 5)
+                : 0;
+
+            $nextNumber = max($unitNumber, $sequenceNumber) + 1;
 
             $newCode = 'UNIT-' . str_pad(
                 $nextNumber,
