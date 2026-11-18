@@ -21,6 +21,7 @@ class UnitUsahaController extends Controller
         ->get();
 
         return response()->json([
+            'success' => true,
             'data' => $unitUsaha
         ], 200);
     }
@@ -35,6 +36,7 @@ class UnitUsahaController extends Controller
             'profil' => 'nullable|string',
             'kategori_id' => 'required|integer|exists:kategori_unit_usaha,id',
             'divisi_id' => 'required|integer|exists:divisi,id',
+            'status' => 'required|in:aktif,tidak aktif',
         ]);
 
         $validated['kode_unik'] = $codeGenerator->generate();
@@ -45,7 +47,7 @@ class UnitUsahaController extends Controller
         $unit->load(['kategori', 'divisi']);
 
         return response()->json([
-            'message' => 'Unit usaha berhasil ditambahkan',
+            'success' => true,
             'data' => $unit
         ], 201);
     }
@@ -60,6 +62,7 @@ class UnitUsahaController extends Controller
             'profil' => 'nullable|string',
             'kategori_id' => 'required|integer|exists:kategori_unit_usaha,id',
             'divisi_id' => 'required|integer|exists:divisi,id',
+            'status' => 'required|in:aktif,tidak aktif',
         ]);
 
         $unit->update($validated);
@@ -68,8 +71,22 @@ class UnitUsahaController extends Controller
         $unit->load(['kategori', 'divisi']);
 
         return response()->json([
-            'message' => 'Unit usaha berhasil diperbarui',
+            'success' => true,
             'data' => $unit
         ], 200);
     }
+
+    // DELETE: Menghapus unit usaha
+    public function destroy($id): JsonResponse
+    {
+        $unit = UnitUsaha::findOrFail($id);
+
+        $unit->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Unit usaha berhasil dihapus.'
+        ], 200);
+    }
+
 }

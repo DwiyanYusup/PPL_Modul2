@@ -15,6 +15,7 @@ class UnitUsaha extends Model
         'profil',
         'kategori_id',
         'divisi_id',
+        'status',
     ];
 
     public function kategori(): BelongsTo

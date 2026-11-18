@@ -1,0 +1,498 @@
+
+openapi: 3.0.3
+
+info:
+  title: Araya Business Hub - Modul 2 API
+  description: |
+    Dokumentasi REST API Modul 2 untuk pengelolaan Unit Usaha,
+    Kategori Unit Usaha, dan Divisi.
+
+    Semua endpoint menggunakan prefix /api/v1.
+    Akses API memerlukan Bearer Token.
+
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+    description: Backend Laravel lokal
+
+tags:
+  - name: Unit Usaha
+    description: Pengelolaan data unit usaha
+  - name: Kategori
+    description: Pengelolaan kategori unit usaha
+  - name: Divisi
+    description: Pengelolaan divisi
+
+security:
+  - BearerAuth: []
+
+paths:
+  /unit-usaha:
+    get:
+      tags:
+        - Unit Usaha
+      summary: Menampilkan daftar unit usaha
+      responses:
+        "200":
+          description: Daftar unit usaha berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/UnitUsaha"
+
+    post:
+      tags:
+        - Unit Usaha
+      summary: Menambahkan unit usaha
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnitUsahaInput"
+            example:
+              nama: Unit Usaha Contoh
+              profil: Profil unit usaha
+              kategori_id: 1
+              divisi_id: 1
+      responses:
+        "201":
+          description: Unit usaha berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/UnitUsaha"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /unit-usaha/{id}:
+    put:
+      tags:
+        - Unit Usaha
+      summary: Memperbarui unit usaha
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnitUsahaInput"
+      responses:
+        "200":
+          description: Unit usaha berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/UnitUsaha"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+    delete:
+      tags:
+        - Unit Usaha
+      summary: Menghapus unit usaha
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Unit usaha berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /kategori-unit-usaha:
+    get:
+      tags:
+        - Kategori
+      summary: Menampilkan daftar kategori
+      responses:
+        "200":
+          description: Daftar kategori berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferenceListResponse"
+
+    post:
+      tags:
+        - Kategori
+      summary: Menambahkan kategori
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferenceInput"
+            example:
+              nama: Kuliner
+      responses:
+        "201":
+          description: Kategori berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferenceItemResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /kategori-unit-usaha/{id}:
+    put:
+      tags:
+        - Kategori
+      summary: Memperbarui kategori
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferenceInput"
+      responses:
+        "200":
+          description: Kategori berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferenceItemResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+    delete:
+      tags:
+        - Kategori
+      summary: Menghapus kategori
+      description: Kategori tidak dapat dihapus jika masih digunakan oleh unit usaha.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Kategori berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Kategori masih digunakan oleh unit usaha
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: Kategori tidak dapat dihapus karena masih digunakan oleh unit usaha.
+
+  /divisi:
+    get:
+      tags:
+        - Divisi
+      summary: Menampilkan daftar divisi
+      responses:
+        "200":
+          description: Daftar divisi berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferenceListResponse"
+
+    post:
+      tags:
+        - Divisi
+      summary: Menambahkan divisi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferenceInput"
+            example:
+              nama: Operasional
+      responses:
+        "201":
+          description: Divisi berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferenceItemResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /divisi/{id}:
+    put:
+      tags:
+        - Divisi
+      summary: Memperbarui divisi
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferenceInput"
+      responses:
+        "200":
+          description: Divisi berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferenceItemResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+    delete:
+      tags:
+        - Divisi
+      summary: Menghapus divisi
+      description: Divisi tidak dapat dihapus jika masih digunakan oleh unit usaha.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Divisi berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Divisi masih digunakan oleh unit usaha
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: Divisi tidak dapat dihapus karena masih digunakan oleh unit usaha.
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: ID data
+      schema:
+        type: integer
+        example: 1
+
+  schemas:
+    UnitUsahaInput:
+      type: object
+      required:
+        - nama
+        - kategori_id
+        - divisi_id
+        - status
+      properties:
+        nama:
+          type: string
+          maxLength: 150
+          example: Unit Usaha Contoh
+        profil:
+          type: string
+          nullable: true
+          example: Profil unit usaha
+        kategori_id:
+          type: integer
+          example: 1
+        divisi_id:
+          type: integer
+          example: 1
+        status:
+          type: string
+          enum:
+            - aktif
+            - tidak aktif
+          example: aktif
+
+    UnitUsaha:
+      type: object
+      description: Data unit usaha beserta relasi kategori dan divisi.
+      properties:
+        id:
+          type: integer
+          example: 1
+        kode_unik:
+          type: string
+          description: Dibuat otomatis oleh backend ketika unit usaha ditambahkan.
+          example: UU-001
+        nama:
+          type: string
+          example: Unit Usaha Contoh
+        profil:
+          type: string
+          nullable: true
+          example: Profil unit usaha
+        kategori:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            nama:
+              type: string
+              example: Kuliner
+        divisi:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            nama:
+              type: string
+              example: Operasional
+        status:
+          type: string
+          enum:
+            - aktif
+            - tidak aktif
+          example: aktif
+
+    ReferenceInput:
+      type: object
+      required:
+        - nama
+      properties:
+        nama:
+          type: string
+          maxLength: 255
+          example: Nama Kategori atau Divisi
+
+    ReferenceItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nama:
+          type: string
+          example: Kuliner
+
+    ReferenceListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferenceItem"
+
+    ReferenceItemResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Data berhasil disimpan.
+        data:
+          $ref: "#/components/schemas/ReferenceItem"
+
+    MessageResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Data berhasil dihapus.
+
+  responses:
+    NotFound:
+      description: Data tidak ditemukan
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: NOT_FOUND
+                  message:
+                    type: string
+                    example: Resource tidak ditemukan.
+
+    ValidationError:
+      description: Validasi input gagal
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: VALIDATION_ERROR
+                  message:
+                    type: string
+                    example: Data yang dikirim tidak valid.
+                  fields:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: stringg
