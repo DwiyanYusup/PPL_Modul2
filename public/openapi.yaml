@@ -33,6 +33,7 @@ paths:
       tags:
         - Unit Usaha
       summary: Menampilkan daftar unit usaha
+      security: []
       responses:
         "200":
           description: Daftar unit usaha berhasil diambil
