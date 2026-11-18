@@ -13,8 +13,8 @@ info:
   version: 1.0.0
 
 servers:
-  - url: http://127.0.0.1:8000/api/v1
-    description: Backend Laravel lokal
+  - url: https://pplmodul2-production.up.railway.app/api/v1
+    description: Backend Laravel Production
 
 tags:
   - name: Unit Usaha
